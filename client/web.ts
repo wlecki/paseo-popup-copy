@@ -1,5 +1,6 @@
 // The selection popup is adapted from paseo-chat-polish by Hieu Le (MIT): https://github.com/lthieu96/paseo-chat-polish
 import { Platform } from "react-native";
+import type { Buttons } from "../shared/buttons";
 import { toInlineCode, toQuote } from "./format";
 
 // The plugin compiles without lib.dom (it also loads on iOS and Android), so the DOM it uses is declared here.
@@ -55,14 +56,22 @@ const MENU_CSS = `
 @keyframes copy-selection-pop { from { opacity: 0; transform: translateY(2px); } }
 `;
 const REPLY = '[data-testid="assistant-message"]';
+type Action = [label: string, run: () => string];
 
 /**
- * Selecting text in a reply shows "Copy  Text  Markdown  Code" and "Quote  Add to chat" above it. Markdown is
- * what Ctrl+C already copies (Paseo's copy handler on replies turns the selection into Markdown), so that
- * button runs a normal copy. Text and Code swap in the rendered text, Code as one inline code span. Add to chat
- * hands the selection as a blockquote to `addToChat`, and copies it when that returns false. Returns cleanup.
+ * Selecting text in a reply shows "Copy  Text  Markdown  Code" and "Quote  Copy  Add to chat" above it. Markdown
+ * is what Ctrl+C already copies (Paseo's copy handler on replies turns the selection into Markdown), so that
+ * button runs a normal copy. Text and Code swap in the rendered text, Code as one inline code span. Quote Copy
+ * copies the selection as a blockquote. Add to chat hands the blockquote to `addToChat`, and copies it when that
+ * returns false. `buttons` picks which buttons show; a row with none is left out. Returns cleanup.
  */
-export function selectionCopyMenu(addToChat: (quote: string) => boolean): () => void {
+export function selectionCopyMenu(options: {
+  addToChat: (quote: string) => boolean;
+  /** The buttons to show, read each time the popup opens. */
+  buttons: () => Buttons;
+  onShow?: () => void;
+}): () => void {
+  const { addToChat, buttons, onShow } = options;
   if (Platform.OS !== "web" || typeof document === "undefined") return () => {};
   const style = document.createElement("style");
   style.textContent = MENU_CSS;
@@ -104,37 +113,34 @@ export function selectionCopyMenu(addToChat: (quote: string) => boolean): () => 
     const range = sel.getRangeAt(0);
     const reply = el(range.startContainer)?.closest(REPLY) ?? el(range.endContainer)?.closest(REPLY);
     if (!reply) return;
+    onShow?.();
+    // Each action returns what its row's label says afterwards. Buttons switched off in settings are left out.
+    const on = buttons();
+    const copyRow: Action[] = [];
+    if (on.text) copyRow.push(["Text", () => (copyPlain(sel.toString()), "Copied")]);
+    if (on.markdown) copyRow.push(["Markdown", () => (document.execCommand("copy"), "Copied")]);
+    if (on.code) copyRow.push(["Code", () => (copyPlain(toInlineCode(sel.toString())), "Copied")]);
+    const quoteRow: Action[] = [];
+    if (on.quoteCopy) quoteRow.push(["Copy", () => (copyPlain(toQuote(sel.toString()).trimEnd()), "Copied")]);
+    if (on.addToChat) {
+      quoteRow.push([
+        "Add to chat",
+        () => {
+          const quote = toQuote(sel.toString());
+          if (addToChat(quote)) return "Added";
+          copyPlain(quote);
+          return "Copied instead";
+        },
+      ]);
+    }
+    const rows = ([["Copy", copyRow], ["Quote", quoteRow]] as const).filter(([, actions]) => actions.length);
+    if (!rows.length) return;
     const m = (menu = document.createElement("div"));
     m.setAttribute(MENU, "");
     // The menu sits outside #root, where Paseo sets its UI font.
     m.style.setProperty("font-family", getComputedStyle(reply).fontFamily);
     // Pressing a button would otherwise clear the selection before it copies.
     m.addEventListener("mousedown", (event) => event.preventDefault());
-    // Each action returns what its row's label says afterwards.
-    const rows: Array<[string, Array<[string, () => string]>]> = [
-      [
-        "Copy",
-        [
-          ["Text", () => (copyPlain(sel.toString()), "Copied")],
-          ["Markdown", () => (document.execCommand("copy"), "Copied")],
-          ["Code", () => (copyPlain(toInlineCode(sel.toString())), "Copied")],
-        ],
-      ],
-      [
-        "Quote",
-        [
-          [
-            "Add to chat",
-            () => {
-              const quote = toQuote(sel.toString());
-              if (addToChat(quote)) return "Added";
-              copyPlain(quote);
-              return "Copied instead";
-            },
-          ],
-        ],
-      ],
-    ];
     for (const [title, actions] of rows) {
       const row = document.createElement("div");
       const lead = document.createElement("span");

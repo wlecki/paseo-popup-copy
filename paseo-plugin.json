@@ -4,7 +4,8 @@
   "description": "Copy selected reply text as plain text, Markdown, or inline code.",
   "icon": "images/icon.png",
   "media": [
-    "images/popup.png"
+    "images/popup.png",
+    "images/settings.png"
   ],
   "requirements": {
     "paseo": ">=0.16.0"
