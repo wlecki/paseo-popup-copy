@@ -8,7 +8,9 @@ Select text in an agent reply and a small popup appears above it with copy optio
 
 A second row, **Quote**, has **Copy** and **Add to chat**. Copy copies the selection as a Markdown blockquote, with `> ` before each line. Add to chat adds the selection as a Markdown blockquote, followed by an empty line, to the end of the focused agent's prompt and puts the cursor after it. If no agent tab is focused, it copies the quote instead.
 
-Press Escape, click elsewhere, or clear the selection to close the popup.
+After you press a button, the row's label says what happened: Copied, Added, or Copied instead. If the clipboard or the prompt didn't take the text, it says Copy failed or Not added.
+
+Press Escape, click elsewhere, or clear the selection to close the popup. Escape then only closes the popup and doesn't interrupt the agent (a browser without popover support still does both).
 
 ## Setup
 

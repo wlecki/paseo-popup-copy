@@ -1,7 +1,6 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
 import { settingsRpc } from "@getpaseo/plugin";
 import { allButtons, type Buttons, buttonSettings } from "./shared/buttons";
-import { appendBlock } from "./client/format";
 import { buttonSettingsScreen } from "./client/settings";
 import { selectionCopyMenu } from "./client/web";
 
@@ -26,18 +25,12 @@ export default function contribute(client: PluginClientContext) {
     icon: "SlidersHorizontal",
     Component: buttonSettingsScreen(setButtons),
   });
-  // The reply's DOM does not say which agent wrote it, so the quote goes to the focused agent tab.
+  // The reply's DOM does not say which agent wrote it, so a quote goes to the focused agent tab. The composer
+  // is looked up on each press: a composer from an earlier lookup keeps the prompt it had then.
   const removeMenu = selectionCopyMenu({
     buttons: () => buttons,
     onShow: refresh,
-    addToChat: (quote) => {
-      const [composer] = client.composers({ focused: true });
-      if (!composer) return false;
-      const prompt = appendBlock(composer.prompt, quote);
-      composer.setPrompt(prompt);
-      void composer.focus({ selection: { start: prompt.length, end: prompt.length } }).catch(() => {});
-      return true;
-    },
+    composer: () => client.composers({ focused: true })[0],
   });
   return () => {
     removeMenu();

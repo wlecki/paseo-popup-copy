@@ -12,6 +12,8 @@ A [Paseo](https://paseo.sh) plugin. Select text in an agent reply and a small po
 
 Add to chat uses the focused agent tab. If no agent tab is focused, it copies the quote instead.
 
+The row's label shows the result: Copied, Added, or Copied instead. If it didn't work, it says Copy failed or Not added.
+
 Every button can be switched off in the plugin's settings (Settings > Plugins, cog icon).
 
 ![Plugin settings with a switch for each button](images/settings.png)
