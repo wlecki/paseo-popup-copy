@@ -2,7 +2,7 @@
 
 A [Paseo](https://paseo.sh) plugin. Select text in an agent reply and a small popup shows up:
 
-![Copy and Quote popup over a selected reply](images/popup.png)
+![Copy and Quote popup over a selected reply](images/listing-cover.png)
 
 - **Text**: copies the text as you see it.
 - **Markdown**: copies it with formatting (lists, bold, code). Same as Ctrl+C on a reply.
@@ -14,9 +14,13 @@ Add to chat uses the focused agent tab. If no agent tab is focused, it copies th
 
 The row's label shows the result: Copied, Added, or Copied instead. If it didn't work, it says Copy failed or Not added.
 
+![Add to chat keeps your draft and adds the quote under it](images/listing-quote.png)
+
+![The popup says Copied, or Copy failed in red](images/listing-feedback.png)
+
 Every button can be switched off in the plugin's settings (Settings > Plugins, cog icon).
 
-![Plugin settings with a switch for each button](images/settings.png)
+![Plugin settings with a switch for each button](images/listing-settings.png)
 
 Works in the desktop and web apps. On iOS and Android the system selection menu is used, so there's no popup. Needs Paseo 0.16 or newer.
 
